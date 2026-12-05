@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Cumpleaños de la Familia</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-soft: #f2ece1;
+      --ink: #1f1d1a;
+      --muted: #5e584f;
+      --accent: #b84a27;
+      --accent-soft: #faeae4;
+      --border: #e5dccd;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      line-height: 1.15;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .controls {
+      display: grid;
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+    .search {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .search:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .month-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      flex: 1;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-height: 46px;
+      font-weight: 600;
+    }
+    button:hover { background: var(--surface-soft); }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { filter: brightness(0.95); background: var(--accent); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    section {
+      margin-bottom: 26px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 0 0 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .list {
+      display: grid;
+      gap: 12px;
+    }
+    .card {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .avatar-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .meta {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .empty {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      color: var(--muted);
+    }
+    @media (max-width: 480px) {
+      .card { grid-template-columns: 64px 1fr; padding: 12px; }
+      .avatar-wrap { width: 64px; height: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Cumpleaños de la Familia</h1>
+      <p class="subtitle" id="todayLabel"></p>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="tabAgenda" aria-selected="true">Agenda</button>
+      <button class="tab" role="tab" id="tabMemoria" aria-selected="false">En memoria (4)</button>
+    </div>
+
+    <div id="panelAgenda">
+      <div class="controls">
+        <input id="searchInput" class="search" type="search" placeholder="Buscar por nombre o apellido..." aria-label="Buscar familiar" />
+        <div class="month-bar">
+          <button id="prevMonth" aria-label="Mes anterior">← Anterior</button>
+          <div class="month-title" id="monthTitle"></div>
+          <button id="nextMonth" aria-label="Mes siguiente">Siguiente →</button>
+        </div>
+      </div>
+
+      <section id="searchSection" hidden>
+        <h2>Resultados de búsqueda</h2>
+        <div class="list" id="searchList"></div>
+      </section>
+
+      <section id="upcomingSection">
+        <h2>Próximos 5 cumpleaños</h2>
+        <div class="list" id="upcomingList"></div>
+      </section>
+
+      <section id="monthSection">
+        <h2 id="monthHeading">Cumpleaños del mes</h2>
+        <div class="list" id="monthList"></div>
+      </section>
+    </div>
+
+    <div id="panelMemoria" hidden>
+      <section>
+        <h2>Siempre presentes</h2>
+        <div class="list" id="memoriaList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const MONTHS = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const FAMILY = [
+  {
+    "name": "Manuel Liborio Marin Villanueva",
+    "shortName": "Manuel Marin",
+    "initials": "MM",
+    "day": 21,
+    "month": 3,
+    "year": 1931,
+    "deceased": "1993-04-05",
+    "photo": "fotos/manuel-liborio-marin.jpg"
+  },
+  {
+    "name": "Maria Antonia Ayala Vallejos",
+    "shortName": "Maria Ayala",
+    "initials": "MA",
+    "day": 20,
+    "month": 9,
+    "year": 1933,
+    "deceased": "2023-03-03",
+    "photo": "fotos/maria-antonia-ayala.jpg"
+  },
+  {
+    "name": "Blanca Astoila Marin Ayala",
+    "shortName": "Blanca Marin",
+    "initials": "BM",
+    "day": 17,
+    "month": 9,
+    "year": 1961,
+    "deceased": "2021-05-04",
+    "photo": "fotos/blanca-astoila-marin.jpg"
+  },
+  {
+    "name": "Liborio Joaquin Marin Ayala",
+    "shortName": "Liborio Marin",
+    "initials": "LM",
+    "day": 5,
+    "month": 5,
+    "year": 1963,
+    "deceased": null,
+    "photo": "fotos/liborio-joaquin-marin.jpg"
+  },
+  {
+    "name": "Magdalena Emelina Marin Ayala",
+    "shortName": "Magdalena Marin",
+    "initials": "MM",
+    "day": 29,
+    "month": 11,
+    "year": 1964,
+    "deceased": null,
+    "photo": "fotos/magdalena-emelina-marin.jpg"
+  },
+  {
+    "name": "José Gabriel Espinoza Candila",
+    "shortName": "José Espinoza",
+    "initials": "JE",
+    "day": 12,
+    "month": 10,
+    "year": 1965,
+    "deceased": null,
+    "photo": "fotos/jose-gabriel-espinoza.jpg"
+  },
+  {
+    "name": "Wilma Judith Marin Ayala",
+    "shortName": "Wilma Marin",
+    "initials": "WM",
+    "day": 27,
+    "month": 9,
+    "year": 1966,
+    "deceased": null,
+    "photo": "fotos/wilma-judith-marin.jpg"
+  },
+  {
+    "name": "Laura Enedelia Marin Ayala",
+    "shortName": "Laura Marin",
+    "initials": "LM",
+    "day": 19,
+    "month": 10,
+    "year": 1968,
+    "deceased": null,
+    "photo": "fotos/laura-enedelia-marin.jpg"
+  },
+  {
+    "name": "Jorge Manuel Marin Ayala",
+    "shortName": "Jorge Marin",
+    "initials": "JM",
+    "day": 4,
+    "month": 1,
+    "year": 1970,
+    "deceased": null,
+    "photo": "fotos/jorge-manuel-marin.jpg"
+  },
+  {
+    "name": "Áureo Roberto Alfaro Sanchez",
+    "shortName": "Áureo Alfaro",
+    "initials": "ÁA",
+    "day": 12,
+    "month": 1,
+    "year": 1972,
+    "deceased": null,
+    "photo": "fotos/aureo-roberto-alfaro.jpg"
+  },
+  {
+    "name": "Jose Ernesto Marin Ayala",
+    "shortName": "Jose Marin",
+    "initials": "JM",
+    "day": 26,
+    "month": 8,
+    "year": 1973,
+    "deceased": null,
+    "photo": "fotos/jose-ernesto-marin.jpg"
+  },
+  {
+    "name": "Maria Antonia Marin Ayala",
+    "shortName": "Maria Marin",
+    "initials": "MM",
+    "day": 21,
+    "month": 3,
+    "year": 1975,
+    "deceased": null,
+    "photo": "fotos/maria-antonia-marin.jpg"
+  },
+  {
+    "name": "Loida Abigail Mena Garcia",
+    "shortName": "Loida Mena",
+    "initials": "LM",
+    "day": 2,
+    "month": 10,
+    "year": 1978,
+    "deceased": null,
+    "photo": "fotos/loida-abigail-mena.jpg"
+  },
+  {
+    "name": "Vicente Gatica Gallegos",
+    "shortName": "Vicente Gatica",
+    "initials": "VG",
+    "day": 26,
+    "month": 6,
+    "year": 1980,
+    "deceased": null,
+    "photo": "fotos/vicente-gatica.jpg"
+  },
+  {
+    "name": "Francisco Antonio Chale Lara",
+    "shortName": "Francisco Chale",
+    "initials": "FC",
+    "day": 28,
+    "month": 1,
+    "year": 1989,
+    "deceased": null,
+    "photo": "fotos/francisco-antonio-chale.jpg"
+  },
+  {
+    "name": "Blanca Astoila Garcia Marin",
+    "shortName": "Blanca Garcia",
+    "initials": "BG",
+    "day": 6,
+    "month": 9,
+    "year": 1989,
+    "deceased": null,
+    "photo": "fotos/blanca-astoila-garcia.jpg"
+  },
+  {
+    "name": "Manuel Adrian Moreno Marin",
+    "shortName": "Manuel Moreno",
+    "initials": "MM",
+    "day": 5,
+    "month": 5,
+    "year": 1991,
+    "deceased": null,
+    "photo": "fotos/manuel-adrian-moreno.jpg"
+  },
+  {
+    "name": "Enrique Manuel Garcia Marin",
+    "shortName": "Enrique Garcia",
+    "initials": "EG",
+    "day": 23,
+    "month": 8,
+    "year": 1991,
+    "deceased": null,
+    "photo": "fotos/enrique-manuel-garcia.jpg"
+  },
+  {
+    "name": "Ernesto Liborio Garcia Marin",
+    "shortName": "Ernesto Garcia",
+    "initials": "EG",
+    "day": 17,
+    "month": 5,
+    "year": 1993,
+    "deceased": null,
+    "photo": "fotos/ernesto-liborio-garcia.jpg"
+  },
+  {
+    "name": "Mónica Isabel Yau Lau",
+    "shortName": "Mónica Yau",
+    "initials": "MY",
+    "day": 11,
+    "month": 6,
+    "year": 1993,
+    "deceased": null,
+    "photo": "fotos/monica-isabel-yau.jpg"
+  },
+  {
+    "name": "Andrea Cristina Aguilar Rabanales",
+    "shortName": "Andrea Aguilar",
+    "initials": "AA",
+    "day": 18,
+    "month": 10,
+    "year": 1993,
+    "deceased": null,
+    "photo": "fotos/andrea-cristina-aguilar.jpg"
+  },
+  {
+    "name": "Andrea Emelina Moreno Marin",
+    "shortName": "Andrea Moreno",
+    "initials": "AM",
+    "day": 3,
+    "month": 12,
+    "year": 1994,
+    "deceased": null,
+    "photo": "fotos/andrea-emelina-moreno.jpg"
+  },
+  {
+    "name": "José Gabriel Espinoza Marin",
+    "shortName": "José Espinoza",
+    "initials": "JE",
+    "day": 28,
+    "month": 6,
+    "year": 1996,
+    "deceased": null,
+    "photo": "fotos/jose-gabriel-espinoza.jpg"
+  },
+  {
+    "name": "Adriana Magdalena Moreno Marin",
+    "shortName": "Adriana Moreno",
+    "initials": "AM",
+    "day": 3,
+    "month": 1,
+    "year": 1997,
+    "deceased": null,
+    "photo": "fotos/adriana-magdalena-moreno.jpg"
+  },
+  {
+    "name": "Javier Ezequiel Espinoza Marin",
+    "shortName": "Javier Espinoza",
+    "initials": "JE",
+    "day": 9,
+    "month": 1,
+    "year": 1998,
+    "deceased": null,
+    "photo": "fotos/javier-ezequiel-espinoza.jpg"
+  },
+  {
+    "name": "Irvin Genaro May Palacios",
+    "shortName": "Irvin May",
+    "initials": "IM",
+    "day": 19,
+    "month": 9,
+    "year": 1998,
+    "deceased": null,
+    "photo": "fotos/irvin-genaro-may.jpg"
+  },
+  {
+    "name": "Laura Abigail Marin Mena",
+    "shortName": "Laura Marin",
+    "initials": "LM",
+    "day": 26,
+    "month": 6,
+    "year": 1999,
+    "deceased": null,
+    "photo": "fotos/laura-abigail-marin.jpg"
+  },
+  {
+    "name": "Ana Emelina Marin Mena",
+    "shortName": "Ana Marin",
+    "initials": "AM",
+    "day": 30,
+    "month": 4,
+    "year": 2000,
+    "deceased": null,
+    "photo": "fotos/ana-emelina-marin.jpg"
+  },
+  {
+    "name": "Aureo Ivan Alfaro Marin",
+    "shortName": "Aureo Alfaro",
+    "initials": "AA",
+    "day": 19,
+    "month": 3,
+    "year": 2005,
+    "deceased": null,
+    "photo": "fotos/aureo-ivan-alfaro.jpg"
+  },
+  {
+    "name": "Sara Ester Marin Mena",
+    "shortName": "Sara Marin",
+    "initials": "SM",
+    "day": 9,
+    "month": 4,
+    "year": 2005,
+    "deceased": null,
+    "photo": "fotos/sara-ester-marin.jpg"
+  },
+  {
+    "name": "Jesús Antonio Espinoza Marin",
+    "shortName": "Jesús Espinoza",
+    "initials": "JE",
+    "day": 7,
+    "month": 7,
+    "year": 2005,
+    "deceased": null,
+    "photo": "fotos/jesus-antonio-espinoza.jpg"
+  },
+  {
+    "name": "Erik Roberto Alfaro Marin",
+    "shortName": "Erik Alfaro",
+    "initials": "EA",
+    "day": 17,
+    "month": 9,
+    "year": 2006,
+    "deceased": null,
+    "photo": "fotos/erik-roberto-alfaro.jpg"
+  },
+  {
+    "name": "Wilma Sofia Espinoza Marin",
+    "shortName": "Wilma Espinoza",
+    "initials": "WE",
+    "day": 19,
+    "month": 10,
+    "year": 2010,
+    "deceased": "2012-04-12",
+    "photo": "fotos/wilma-sofia-espinoza.jpg"
+  },
+  {
+    "name": "Carlos Manuel Marin Mena",
+    "shortName": "Carlos Marin",
+    "initials": "CM",
+    "day": 30,
+    "month": 10,
+    "year": 2010,
+    "deceased": null,
+    "photo": "fotos/carlos-manuel-marin.jpg"
+  },
+  {
+    "name": "Diego Lionel Garcia Aguilar",
+    "shortName": "Diego Garcia",
+    "initials": "DG",
+    "day": 8,
+    "month": 12,
+    "year": 2025,
+    "deceased": null,
+    "photo": "fotos/diego-lionel-garcia.jpg"
+  },
+  {
+    "name": "Kassandra Abigail May Marin",
+    "shortName": "Kassandra May",
+    "initials": "KM",
+    "day": 3,
+    "month": 3,
+    "year": 2026,
+    "deceased": null,
+    "photo": "fotos/kassandra-abigail-may.jpg"
+  },
+  {
+    "name": "Lucien Emir Espinoza Yau",
+    "shortName": "Lucien Espinoza",
+    "initials": "LE",
+    "day": 1,
+    "month": 12,
+    "year": 2026,
+    "deceased": null,
+    "photo": "fotos/lucien-emir-espinoza.jpg"
+  }
+];
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let selectedMonth = now.getMonth() + 1;
+
+    document.getElementById("todayLabel").textContent =
+      `Hoy es ${today.getDate()} de ${MONTHS[today.getMonth()].toLowerCase()} de ${today.getFullYear()}`;
+
+    function nextBirthdayDate(person) {
+      let y = today.getFullYear();
+      let d = new Date(y, person.month - 1, person.day);
+      if (d < today) {
+        y += 1;
+        d = new Date(y, person.month - 1, person.day);
+      }
+      return d;
+    }
+
+    function daysUntil(date) {
+      return Math.round((date - today) / 86400000);
+    }
+
+    function formatCountdown(days) {
+      if (days === 0) return "¡Hoy cumple años!";
+      if (days === 1) return "Mañana";
+      return `En ${days} días`;
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function downloadICS(person) {
+      const target = nextBirthdayDate(person);
+      const start = `${target.getFullYear()}${pad2(target.getMonth() + 1)}${pad2(target.getDate())}`;
+      const endDate = new Date(target.getFullYear(), target.getMonth(), target.getDate() + 1);
+      const end = `${endDate.getFullYear()}${pad2(endDate.getMonth() + 1)}${pad2(endDate.getDate())}`;
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Calendario Familiar//ES",
+        "BEGIN:VEVENT",
+        `UID:${person.photo}-${person.year}@familia`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        "RRULE:FREQ=YEARLY",
+        `SUMMARY:Cumpleaños de ${person.name}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cumple-${person.shortName.toLowerCase().replace(/\s+/g, "-")}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function createAvatar(person) {
+      const wrap = document.createElement("div");
+      wrap.className = "avatar-wrap";
+      wrap.textContent = person.initials;
+
+      const img = document.createElement("img");
+      img.src = person.photo;
+      img.alt = person.name;
+      img.loading = "lazy";
+      img.onload = () => {
+        wrap.textContent = "";
+        wrap.appendChild(img);
+      };
+      return wrap;
+    }
+
+    function createCard(person, isMemory = false) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.appendChild(createAvatar(person));
+
+      const body = document.createElement("div");
+      const name = document.createElement("h3");
+      name.className = "name";
+      name.textContent = person.name;
+      body.appendChild(name);
+
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      if (isMemory) {
+        meta.textContent = `Nacimiento: ${person.day} de ${MONTHS[person.month - 1]} de ${person.year} · Fallecimiento: ${person.deceased}`;
+        body.appendChild(meta);
+      } else {
+        const nextDate = nextBirthdayDate(person);
+        const turning = nextDate.getFullYear() - person.year;
+        const ageText = turning <= 0 ? `Nace en ${person.year}` : `Cumple ${turning} años`;
+        meta.textContent = `${person.day} de ${MONTHS[person.month - 1]} · ${ageText}`;
+        body.appendChild(meta);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = formatCountdown(daysUntil(nextDate));
+        body.appendChild(badge);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const btn = document.createElement("button");
+        btn.className = "btn-accent";
+        btn.textContent = "Recordar (.ics)";
+        btn.addEventListener("click", () => downloadICS(person));
+        actions.appendChild(btn);
+        body.appendChild(actions);
+      }
+
+      card.appendChild(body);
+      return card;
+    }
+
+    const living = FAMILY.filter((p) => !p.deceased);
+    const memory = FAMILY.filter((p) => Boolean(p.deceased))
+      .sort((a, b) => a.month - b.month || a.day - b.day);
+
+    function renderUpcoming() {
+      const list = document.getElementById("upcomingList");
+      list.innerHTML = "";
+      const next5 = [...living]
+        .sort((a, b) => daysUntil(nextBirthdayDate(a)) - daysUntil(nextBirthdayDate(b)))
+        .slice(0, 5);
+      next5.forEach((p) => list.appendChild(createCard(p)));
+    }
+
+    function renderMonth() {
+      const monthName = MONTHS[selectedMonth - 1];
+      document.getElementById("monthTitle").textContent = monthName;
+      document.getElementById("monthHeading").textContent = `Cumpleaños de ${monthName}`;
+      const list = document.getElementById("monthList");
+      list.innerHTML = "";
+
+      const items = living
+        .filter((p) => p.month === selectedMonth)
+        .sort((a, b) => a.day - b.day);
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = `No hay cumpleaños registrados en ${monthName.toLowerCase()}.`;
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach((p) => list.appendChild(createCard(p)));
+    }
+
+    function renderMemory() {
+      const list = document.getElementById("memoriaList");
+      list.innerHTML = "";
+      memory.forEach((p) => list.appendChild(createCard(p, true)));
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      selectedMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
+      renderMonth();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      selectedMonth = selectedMonth === 12 ? 1 : selectedMonth + 1;
+      renderMonth();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const searchSection = document.getElementById("searchSection");
+      const searchList = document.getElementById("searchList");
+
+      if (!q) {
+        searchSection.hidden = true;
+        return;
+      }
+      searchSection.hidden = false;
+      searchList.innerHTML = "";
+
+      const matches = living.filter((p) =>
+        p.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)
+      );
+
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Sin coincidencias.";
+        searchList.appendChild(empty);
+        return;
+      }
+      matches.forEach((p) => searchList.appendChild(createCard(p)));
+    });
+
+    const tabAgenda = document.getElementById("tabAgenda");
+    const tabMemoria = document.getElementById("tabMemoria");
+    const panelAgenda = document.getElementById("panelAgenda");
+    const panelMemoria = document.getElementById("panelMemoria");
+
+    tabAgenda.addEventListener("click", () => {
+      tabAgenda.setAttribute("aria-selected", "true");
+      tabMemoria.setAttribute("aria-selected", "false");
+      panelAgenda.hidden = false;
+      panelMemoria.hidden = true;
+    });
+
+    tabMemoria.addEventListener("click", () => {
+      tabAgenda.setAttribute("aria-selected", "false");
+      tabMemoria.setAttribute("aria-selected", "true");
+      panelAgenda.hidden = true;
+      panelMemoria.hidden = false;
+    });
+
+    renderUpcoming();
+    renderMonth();
+    renderMemory();
+  </script>
+</body>
+</html>
